@@ -3,6 +3,8 @@ import { Box, Container, Flex, Heading, IconButton, Link, Text, VStack } from '@
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router'
 
+import { DISCORD_URL } from '../constants/urls'
+
 const arrowbackIcon = <ArrowBackIcon />
 
 export const PrivacyPolicy = () => {
@@ -138,7 +140,7 @@ export const PrivacyPolicy = () => {
             The Website and this notice are maintained by the ShapeShift decentralized autonomous
             organization. The best way to get in touch with us is through our discord server, which
             you can join
-            <Link color='blue.400' href='https://discord.gg/shapeshift' isExternal ml={1}>
+            <Link color='blue.400' href={DISCORD_URL} isExternal ml={1}>
               here
             </Link>
             .
