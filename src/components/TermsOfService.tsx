@@ -14,6 +14,8 @@ import {
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router'
 
+import { DISCORD_URL } from '../constants/urls'
+
 const arrowbackIcon = <ArrowBackIcon />
 
 export const TermsOfService = () => {
@@ -175,7 +177,7 @@ export const TermsOfService = () => {
           <Text fontSize='md' lineHeight='tall'>
             If you have any questions about these Terms, please contact us through our Discord
             server, which you can join{' '}
-            <Link color='blue.400' href='https://discord.gg/shapeshift' isExternal>
+            <Link color='blue.400' href={DISCORD_URL} isExternal>
               here
             </Link>
             .
