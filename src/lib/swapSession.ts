@@ -71,7 +71,12 @@ export const getSwapSession = (swapId: string | null | undefined): SwapSession |
 const normalizeAddress = (address: string): string => {
   const trimmed = address.trim()
   // EVM addresses may come back checksummed or lowercased; case carries no meaning there.
-  return /^0x[0-9a-fA-F]{40}$/.test(trimmed) ? trimmed.toLowerCase() : trimmed
+  if (/^0x[0-9a-fA-F]{40}$/.test(trimmed)) return trimmed.toLowerCase()
+  // Bech32 is case-insensitive but never mixed case (all-uppercase is common in QR codes).
+  if (/^bc1[02-9ac-hj-np-z]+$/.test(trimmed) || /^BC1[02-9AC-HJ-NP-Z]+$/.test(trimmed)) {
+    return trimmed.toLowerCase()
+  }
+  return trimmed
 }
 
 const normalizeAsset = (asset: string): string => asset.trim().toLowerCase()

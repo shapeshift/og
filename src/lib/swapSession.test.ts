@@ -1,4 +1,4 @@
-import { btcAssetId, ethAssetId } from 'constants/caip'
+import { btcAssetId, ethAssetId, solAssetId } from 'constants/caip'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { SwapSession } from './swapSession'
@@ -60,7 +60,7 @@ describe('getSwapSessionMismatches', () => {
     expect(getSwapSessionMismatches(session, matchingStatus)).toEqual([])
   })
 
-  it('ignores case differences in asset ids and EVM addresses only', () => {
+  it('ignores case differences in asset ids, EVM and bech32 addresses only', () => {
     const evmSession = { ...session, sellAssetId: btcAssetId, buyAssetId: ethAssetId }
     const lower = '0xdac17f958d2ee523a2206206994597c13d831ec7'
     const checksummed = '0xdAC17F958D2ee523a2206206994597C13D831ec7'
@@ -72,10 +72,22 @@ describe('getSwapSessionMismatches', () => {
     ).toEqual([])
 
     expect(
-      getSwapSessionMismatches(session, {
-        ...matchingStatus,
-        destinationAddress: session.destinationAddress.toUpperCase(),
-      }),
+      getSwapSessionMismatches(
+        { ...session, destinationAddress: session.destinationAddress.toUpperCase() },
+        matchingStatus,
+      ),
+    ).toEqual([])
+
+    const base58 = 'So11111111111111111111111111111111111111112'
+    expect(
+      getSwapSessionMismatches(
+        { ...session, buyAssetId: solAssetId, destinationAddress: base58 },
+        {
+          ...matchingStatus,
+          destinationAsset: 'sol.sol',
+          destinationAddress: base58.toLowerCase(),
+        },
+      ),
     ).toEqual(['destinationAddress'])
   })
 
