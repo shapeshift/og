@@ -68,11 +68,13 @@ export const getSwapSession = (swapId: string | null | undefined): SwapSession |
   }
 }
 
-const normalizeAddress = (address: string): string => {
+const normalizeAddress = (address: string, isBitcoin: boolean): string => {
   const trimmed = address.trim()
   // EVM addresses may come back checksummed or lowercased; case carries no meaning there.
   if (/^0x[0-9a-fA-F]{40}$/.test(trimmed)) return trimmed.toLowerCase()
   // Bech32 is case-insensitive but never mixed case (all-uppercase is common in QR codes).
+  // Other chains (e.g. Solana base58) are case-sensitive, so this only applies to Bitcoin.
+  if (!isBitcoin) return trimmed
   if (/^bc1[02-9ac-hj-np-z]+$/.test(trimmed) || /^BC1[02-9AC-HJ-NP-Z]+$/.test(trimmed)) {
     return trimmed.toLowerCase()
   }
@@ -116,9 +118,12 @@ export const getSwapSessionMismatches = (
     mismatches.push('destinationAsset')
   }
 
+  const isBitcoinDestination = expectedDestinationAsset === 'btc.btc'
+
   if (
     !isNonEmptyString(status.destinationAddress) ||
-    normalizeAddress(status.destinationAddress) !== normalizeAddress(session.destinationAddress)
+    normalizeAddress(status.destinationAddress, isBitcoinDestination) !==
+      normalizeAddress(session.destinationAddress, isBitcoinDestination)
   ) {
     mismatches.push('destinationAddress')
   }

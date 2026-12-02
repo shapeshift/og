@@ -89,6 +89,19 @@ describe('getSwapSessionMismatches', () => {
         },
       ),
     ).toEqual(['destinationAddress'])
+
+    // bech32-shaped but on a case-sensitive chain
+    const bech32Shaped = `bc1${'a'.repeat(40)}`
+    expect(
+      getSwapSessionMismatches(
+        { ...session, buyAssetId: solAssetId, destinationAddress: bech32Shaped },
+        {
+          ...matchingStatus,
+          destinationAsset: 'sol.sol',
+          destinationAddress: bech32Shaped.toUpperCase(),
+        },
+      ),
+    ).toEqual(['destinationAddress'])
   })
 
   it('flags a different destination address', () => {

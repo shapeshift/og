@@ -394,9 +394,15 @@ const StatusMessageCard = ({
 // returned by the broker for this swapId is shown, and never a deposit address.
 const BrokerOnlyStatus = ({
   swapStatus,
+  isLoading,
+  isError,
+  onRetry,
   onDone,
 }: {
   swapStatus?: { status: ChainflipSwapStatus }
+  isLoading: boolean
+  isError: boolean
+  onRetry: () => void
   onDone: () => void
 }) => {
   const state = swapStatus?.status.state
@@ -410,6 +416,20 @@ const BrokerOnlyStatus = ({
       description='Deposit details are only shown in the browser tab where this swap was created. Never send funds to an address received in a link or message.'
       onDone={onDone}
     >
+      {!swapStatus && isLoading && (
+        <VStack spacing={4} py={2}>
+          <Spinner size='lg' />
+          <Text color='text.subtle'>Fetching swap status from Chainflip…</Text>
+        </VStack>
+      )}
+      {!swapStatus && isError && (
+        <Stack spacing={2}>
+          <Text color='text.subtle'>Chainflip status is unavailable right now.</Text>
+          <Button variant='outline' onClick={onRetry}>
+            Retry
+          </Button>
+        </Stack>
+      )}
       {swapStatus && (
         <>
           <Text>
@@ -523,7 +543,15 @@ export const Status = () => {
   }
 
   if (!swapSession) {
-    return <BrokerOnlyStatus swapStatus={swapStatus} onDone={handleCancel} />
+    return (
+      <BrokerOnlyStatus
+        swapStatus={swapStatus}
+        isLoading={isStatusLoading}
+        isError={isStatusError && !isStatusFetching}
+        onRetry={handleRetryStatus}
+        onDone={handleCancel}
+      />
+    )
   }
 
   if (!sessionMismatches) {

@@ -129,6 +129,21 @@ describe('Status', () => {
     expect(qrContent()).toBeUndefined()
   })
 
+  it('shows loading and retry states without a session, and no deposit details', () => {
+    statusQuery.isLoading = true
+    render(legacyQuery)
+    expect(container.textContent).toContain('Fetching swap status')
+    expect(qrContent()).toBeUndefined()
+
+    statusQuery.isLoading = false
+    statusQuery.isError = true
+    render(legacyQuery)
+    expect(container.textContent).toContain('Chainflip status is unavailable')
+    expect(container.textContent).toContain('Retry')
+    expect(container.innerHTML).not.toContain(URL_DEPOSIT)
+    expect(qrContent()).toBeUndefined()
+  })
+
   it('renders deposit details from the session state created by this tab, not the URL', () => {
     saveSwapSession(session)
     statusQuery.data = makeStatus()
