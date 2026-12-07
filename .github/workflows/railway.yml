@@ -39,13 +39,10 @@ jobs:
           npm i -g @railway/cli@${{ env.RAILWAY_CLI_VERSION }}
           npm i --prefix .railway --no-save --no-package-lock --no-audit --no-fund "railway@$(node -p "require('./package.json').devDependencies.railway")"
 
-      - name: Link Railway Environment
+      - name: Apply Railway Config
         run: |
           case "${{ github.ref_name }}" in
             master) environment=production ;;
             *) environment=${{ github.ref_name }} ;;
           esac
-          railway link --project "$RAILWAY_PROJECT_ID" --environment "$environment"
-
-      - name: Apply Railway Config
-        run: railway config apply --yes
+          railway config apply --yes --environment "$environment"
