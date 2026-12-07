@@ -1,19 +1,19 @@
 import { defineRailway, github, project, service } from 'railway/iac'
 
-const deployTargets: Record<string, { branch: string; domain: string }> = {
-  production: { branch: 'master', domain: 'og.shapeshift.com' },
-  release: { branch: 'release', domain: 'release-og.shapeshift.com' },
-  develop: { branch: 'develop', domain: 'dev-og.shapeshift.com' },
+const deployBranches: Record<string, string> = {
+  production: 'master',
+  release: 'release',
+  develop: 'develop',
 }
 
 export default defineRailway(ctx => {
   const environment = ctx.environment ?? ''
 
-  const target = deployTargets[environment]
-  if (!target) throw new Error(`No og deploy target for Railway environment "${environment}"`)
+  const branch = deployBranches[environment]
+  if (!branch) throw new Error(`No og deploy target for Railway environment "${environment}"`)
 
   const og = service('og', {
-    source: github('shapeshift/og', { branch: target.branch, checkSuites: true }),
+    source: github('shapeshift/og', { branch, checkSuites: true }),
     build: {
       builder: 'RAILPACK',
       buildCommand: 'yarn build',
@@ -37,7 +37,6 @@ export default defineRailway(ctx => {
       healthcheckPath: '/',
       restartPolicyType: 'ALWAYS',
     },
-    domains: [target.domain],
   })
 
   return project('og', { resources: [og] })
