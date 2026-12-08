@@ -39,5 +39,8 @@ export default defineRailway(ctx => {
     },
   })
 
-  return project('og', { resources: [og] })
+  return project('og', {
+    variables: { managed: false },
+    resources: [og],
+  })
 })
